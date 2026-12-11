@@ -4,8 +4,8 @@
   pkgs,
   ...
 }: let
-  # Hermes v0.23.3-desktop; bump the digest deliberately.
-  image = "docker.io/nousresearch/hermes-agent@sha256:5f587d1c036e551f57f1c706c460b41a4f48de0c4763e5865343eafd3950a2bc";
+  # Hermes v0.23.6-desktop; bump the digest deliberately.
+  image = "docker.io/nousresearch/hermes-agent@sha256:458f6f0e3f78fb304d26045f8aada75044ccb7475c0245444bfae59b2a1102f9";
   dataDir = "/var/lib/hermes";
   chrome = "${pkgs.google-chrome}/bin/google-chrome-stable";
   # `ssh mac` from the container: a shell on the owner's Mac.

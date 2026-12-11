@@ -21,6 +21,10 @@
       nas = {
         keep_daily = 7;
         keep_monthly = 6;
+        # retry transient failures (e.g. DNS blips) instead of failing the run;
+        # backoff is retry_num * retry_wait seconds (5m, 10m, 15m)
+        retries = 3;
+        retry_wait = 300;
         source_directories = [
           "/mnt/nas"
         ];
@@ -40,11 +44,15 @@
       domino = {
         keep_daily = 7;
         keep_monthly = 6;
+        retries = 3;
+        retry_wait = 300;
         source_directories = [
           "/var/lib"
+          "/home/pikpok"
         ];
         exclude_patterns = [
           "/var/lib/containers"
+          "/home/pikpok/.cache"
         ];
         repositories = [
           {

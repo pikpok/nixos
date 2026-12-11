@@ -51,6 +51,10 @@ lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         name = "stablyai/orca";
         trusted = true;
       }
+      {
+        name = "jundot/omlx";
+        trusted = true;
+      }
     ];
 
     brews = [
@@ -82,6 +86,13 @@ lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       "rustup"
       "rtk"
       "supabase/tap/supabase"
+      {
+        name = "jundot/omlx/omlx";
+        # Native custom kernels for Bonsai, GLM, MiniMax and Qwen acceleration.
+        args = [ "with-custom-kernel" ];
+      }
+      "restic"
+      "pi-coding-agent"
     ];
 
     casks = [
