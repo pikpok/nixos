@@ -15,6 +15,7 @@
     # ./photoprism.nix
     ./immich.nix
     ./traefik.nix
+    ./puls.nix
     ./wireguard.nix
     ./backup.nix
     ./intel-gpu.nix
