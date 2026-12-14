@@ -4,8 +4,8 @@
   pkgs,
   ...
 }: let
-  # Hermes v0.23.6-desktop; bump the digest deliberately.
-  image = "docker.io/nousresearch/hermes-agent@sha256:458f6f0e3f78fb304d26045f8aada75044ccb7475c0245444bfae59b2a1102f9";
+  # Hermes v1.0.3-desktop; bump the digest deliberately.
+  image = "docker.io/nousresearch/hermes-agent@sha256:c055bd20d8078762fff363093621bef44326191a9e45f943796bf73fdee6929e";
   dataDir = "/var/lib/hermes";
   chrome = "${pkgs.google-chrome}/bin/google-chrome-stable";
   # `ssh mac` from the container: a shell on the owner's Mac.
@@ -30,8 +30,12 @@
   hermesConfig = (pkgs.formats.yaml {}).generate "hermes-config.yaml" {
     model = {
       provider = "openai-codex";
-      default = "gpt-6.2-astra";
+      # -900k: the extended window the account's Codex catalog offers (872K
+      # vs 272K); Hermes strips the suffix before sending the model id.
+      default = "gpt-6.3-astra-900k";
     };
+    # Fast = OpenAI Priority tier: ~2x speed, more subscription usage.
+    agent.service_tier = "fast";
     # browser_exec and Bot Screen's Browser icon run regular Google Chrome
     # (nixpkgs, mounted from /nix/store) in a visible window, on
     # /opt/data/bot-desktop/browser-profile.
