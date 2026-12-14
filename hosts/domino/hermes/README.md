@@ -2,8 +2,7 @@
 
 [Hermes Agent](https://hermes-agent.nousresearch.com) in a Podman container,
 reached through a Matrix DM with `@hermes:matrix.pikpok.xyz` on Domino's own
-homeserver (`../matrix.nix`) and through [@mrxlovelybot](https://t.me/mrxlovelybot)
-(private chat). Both accept only the owner. It uses the ChatGPT subscription via the `openai-codex` provider. All
+homeserver (`../matrix.nix`), which accepts only the owner. It uses the ChatGPT subscription via the `openai-codex` provider. All
 state lives in `/var/lib/hermes` (backed up by Borgmatic); `SOUL.md` and the
 settings in `../hermes.nix` are mounted read-only.
 
@@ -32,7 +31,7 @@ drive the desktop. Hermes's key is `/var/lib/hermes/.ssh/id_mac`
 
 One-time setup on the Mac: enable Remote Login, `darwin-rebuild switch`, then
 `cua-driver permissions grant`. The Mac must be awake and logged in; send
-`/reload-mcp` in Telegram after it was offline.
+`/reload-mcp` in the Matrix DM after it was offline.
 
 ## Operations
 

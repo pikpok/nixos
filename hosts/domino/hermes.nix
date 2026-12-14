@@ -77,7 +77,7 @@ in {
     "${pkgs.coreutils}/bin/rm -f ${dataDir}/bot-desktop/browser-profile/SingletonLock ${dataDir}/bot-desktop/browser-profile/SingletonCookie ${dataDir}/bot-desktop/browser-profile/SingletonSocket"
   ];
 
-  # Telegram bot token/allowlist, Matrix bot login (@hermes) and dashboard login.
+  # Matrix bot login (@hermes) and dashboard login.
   # The ChatGPT login lives in /var/lib/hermes/auth.json.
   sops.secrets.hermes = {
     sopsFile = ../../secrets/domino/hermes.env;
