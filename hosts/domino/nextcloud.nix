@@ -34,8 +34,8 @@
       inherit (config.services.nextcloud.package.packages.apps) notes contacts calendar tasks deck gpoddersync news mail;
 
       timemanager = pkgs.fetchNextcloudApp {
-        url = "https://github.com/te-online/timemanager/archive/refs/tags/v0.3.27.tar.gz";
-        sha256 = "sha256-hVW5W36vYw3BxrRQ3JI6LHCIGgiL5e2YQEBo0EwqFUM=";
+        url = "https://github.com/te-online/timemanager/archive/refs/tags/v0.3.29.tar.gz";
+        sha256 = "sha256-3sdLeILtKcVpGN8Y3uHGLftOQVow7jgxr3YCIAKS9Nc=";
         license = "agpl3Only";
       };
     };
