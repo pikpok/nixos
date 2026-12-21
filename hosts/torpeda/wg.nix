@@ -49,15 +49,22 @@
     networks.wg0 = {
       matchConfig.Name = "wg0";
       address = ["10.77.0.1/24"];
-      networkConfig = {
-        IPMasquerade = "ipv4";
-        IPv4Forwarding = true;
-      };
+      # No IPMasquerade here: networkd masquerades 10.77.0.0/24 on every egress,
+      # wg0 included, so peers and Domino would only ever see 10.77.0.1.
+      networkConfig.IPv4Forwarding = true;
       routes = [{Destination = "192.168.100.0/24";}];
     };
   };
 
-  networking.nat.enable = true;
+  # Masquerade WireGuard clients only on their way to the internet. Traffic
+  # between peers and toward the home LAN (back out wg0, to Domino) keeps its
+  # 10.77.0.x source; Domino masquerades it onto the LAN itself.
+  networking.nat = {
+    enable = true;
+    extraCommands = ''
+      iptables -w -t nat -A nixos-nat-post -s 10.77.0.0/24 ! -o wg0 -j MASQUERADE
+    '';
+  };
 
   # firewall rules
   networking.firewall.allowedUDPPorts = [51820];
