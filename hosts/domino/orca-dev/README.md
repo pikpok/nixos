@@ -1,7 +1,6 @@
 # Orca dev container
 
-`containers.orca-dev` (`../orca-dev.nix`) runs the official Orca Server 1.4.317
-(`../../../pkgs/orca-server.nix`, the release tarball unmodified) as the
+`containers.orca-dev` (`../orca-dev.nix`) runs `orca serve` as the
 unprivileged user `dev`. It is persistent, with state under
 `/var/lib/nixos-containers/orca-dev`, and has no sudo and no copied
 credentials. Container uids map to Domino's `1610612736`–`1610678271`, so `dev`
@@ -34,7 +33,7 @@ port 6768 in the container.
 # 1. On the Mac, keep this tunnel to dev open (Domino is the jump host):
 ssh -N -L 127.0.0.1:16768:127.0.0.1:6768 -J root@192.168.100.7 dev@10.233.0.2
 # 2. Create a link as dev. It is a credential: paste it, don't keep it.
-ssh -t -J root@192.168.100.7 dev@10.233.0.2 orca-ide pair --address 127.0.0.1
+ssh -t -J root@192.168.100.7 dev@10.233.0.2 orca pair --address 127.0.0.1
 ```
 
 Then in Orca, go to **Settings → Remote Orca Servers → Add server** and paste
@@ -42,34 +41,31 @@ the link. The paired endpoint must match the Mac end of the tunnel,
 `127.0.0.1:16768`. If the link advertises port 6768, change the endpoint
 to port 16768 before connecting.
 
-To revoke, run `orca-ide pair devices` and
-`orca-ide pair revoke <id>` as `dev`.
+To revoke, run `orca pair devices` and
+`orca pair revoke <id>` as `dev`.
 
 ## Logins inside (once, as dev)
 
 `claude` (then `/login`), `codex login --device-auth`, and git credentials as
 needed (for example, `nix profile install nixpkgs#gh` then `gh auth login`).
 
-## Update Codex and Claude Code
+## Update Orca, Codex and Claude Code
 
-Both agents come from `github:numtide/llm-agents.nix` with its own pinned
+All three packages come from `github:numtide/llm-agents.nix` with its own pinned
 nixpkgs. Domino uses Numtide’s signed cache alongside the default Nix cache.
 From the repository root, run `nix flake update llm-agents` and review
 `flake.lock` before rebuilding Domino.
 
-## Update Orca Server
-
-Update through Nix. Do not upgrade the server in place. In
-`../../../pkgs/orca-server.nix`, bump `version` and update both architecture
-hashes from the release's `orca-server-sha256sums.txt`. From the repository
-root on Domino, run `nixos-rebuild switch --flake .#domino` and then run
+Use `bin/orca` for CLI commands. `bin/orca-ide` launches the GUI.
+Do not upgrade the server in place. From the repository root on Domino,
+run `nixos-rebuild switch --flake .#domino` and then run
 the smoke test below.
 
 ## Smoke test after deploy
 
 ```sh
 ssh -J root@192.168.100.7 dev@10.233.0.2 'systemctl --user is-active orca-server &&
-  orca-ide status --json >/dev/null && orca-ide --version &&
+  orca status --json >/dev/null && orca --version &&
   nix shell nixpkgs#hello -c hello'
 ```
 
