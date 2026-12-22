@@ -7,6 +7,7 @@
 }: let
   orca = pkgs.callPackage ../../pkgs/orca-server.nix {};
   hostPkgs = pkgs;
+  agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   # Fixed private uid range (64Ki, above Domino's users and Podman's subuids).
   uidBase = 1610612736; # 0x60000000
   devUid = 1000;
@@ -21,7 +22,7 @@ in {
     # One-time chown of the container tree into the range (needed for a fixed base).
     extraFlags = ["--private-users-ownership=chown"];
 
-    config = {pkgs, ...}: {
+    config = {
       nixpkgs.pkgs = hostPkgs;
       system.stateVersion = "26.11";
       time.timeZone = "Europe/Warsaw";
@@ -58,7 +59,7 @@ in {
       # Built in: Orca, git and the agents. Everything else ad hoc through the
       # host nix-daemon as an untrusted user: `nix shell nixpkgs#foo`,
       # `nix profile install nixpkgs#foo`, `nix profile upgrade --all`.
-      environment.systemPackages = with pkgs; [orca claude-code codex];
+      environment.systemPackages = [orca agents.claude-code agents.codex];
       nix.channel.enable = false;
       nix.settings.experimental-features = ["nix-command" "flakes"];
       nix.registry.nixpkgs.to = {
@@ -102,6 +103,10 @@ in {
     TasksMax = 4096;
     OOMPolicy = "continue";
   };
+
+  # Domino's daemon fetches the container agents from Numtide.
+  nix.settings.extra-substituters = ["https://cache.numtide.com"];
+  nix.settings.extra-trusted-public-keys = ["niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="];
 
   # Mapped dev may use Domino's nix-daemon as an untrusted client (never
   # trusted-users). The daemon names the peer vu-orca-dev-1000 while the
