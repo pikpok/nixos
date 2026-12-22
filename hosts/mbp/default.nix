@@ -20,7 +20,7 @@
   # Domino's Hermes gets a full shell here (desktop via Cua Driver, Orca CLI);
   # see hosts/domino/hermes/README.md.
   users.users.pikpok.openssh.authorizedKeys.keys = [
-    ''from="192.168.100.7" ${lib.fileContents ../domino/hermes/mac-key.pub}''
+    ''from="192.168.100.7,10.77.0.1" ${lib.fileContents ../domino/hermes/mac-key.pub}''
   ];
   environment.systemPath = ["/Applications/Orca.app/Contents/Resources/bin"];
 
