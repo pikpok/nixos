@@ -50,6 +50,13 @@ To revoke, run `orca-ide pair devices` and
 `claude` (then `/login`), `codex login --device-auth`, and git credentials as
 needed (for example, `nix profile install nixpkgs#gh` then `gh auth login`).
 
+## Update Codex and Claude Code
+
+Both agents come from `github:numtide/llm-agents.nix` with its own pinned
+nixpkgs. Domino uses Numtide’s signed cache alongside the default Nix cache.
+From the repository root, run `nix flake update llm-agents` and review
+`flake.lock` before rebuilding Domino.
+
 ## Update Orca Server
 
 Update through Nix. Do not upgrade the server in place. In
