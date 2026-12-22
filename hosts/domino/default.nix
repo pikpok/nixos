@@ -30,6 +30,7 @@
     ./ntfy.nix
     ./scrutiny.nix
     ./hermes.nix
+    ./orca-dev.nix
   ];
 
   # Use the systemd-boot EFI boot loader.

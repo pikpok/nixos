@@ -53,6 +53,10 @@
         exclude_patterns = [
           "/var/lib/containers"
           "/home/pikpok/.cache"
+          "sh:/var/lib/nixos-containers/orca-dev/home/dev/.cache"
+          "sh:/var/lib/nixos-containers/orca-dev/home/dev/.yarn/berry/cache"
+          "sh:/var/lib/nixos-containers/orca-dev/home/dev/dev/**/node_modules"
+          "sh:/var/lib/nixos-containers/orca-dev/home/dev/orca/workspaces/**/node_modules"
         ];
         repositories = [
           {
