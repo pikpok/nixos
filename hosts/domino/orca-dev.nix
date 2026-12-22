@@ -1,5 +1,5 @@
 # Orca dev container: persistent, user-namespaced, unprivileged `dev`,
-# official Orca Server reachable only through SSH. See ./orca-dev/README.md.
+# official Orca Server reachable via Domino or SSH. See ./orca-dev/README.md.
 {
   pkgs,
   inputs,
@@ -73,7 +73,7 @@ in {
       ];
 
       # No --supervise: paired clients can't swap in another Orca build.
-      # Loopback only: reach it through an SSH tunnel to dev.
+      # Loopback only: both the proxy and SSH forward here.
       systemd.user.services.orca-server = {
         wantedBy = ["default.target"];
         unitConfig.ConditionUser = "dev";
@@ -93,10 +93,30 @@ in {
     };
   };
 
+  systemd.sockets.orca-proxy = {
+    wantedBy = ["sockets.target"];
+    listenStreams = ["192.168.100.7:6768"];
+    socketConfig.FreeBind = true;
+  };
+
+  systemd.services.orca-proxy = {
+    bindsTo = ["container@orca-dev.service"];
+    after = ["container@orca-dev.service"];
+    # Preserve the activation PID and host socket across exec. Connect to
+    # loopback in the current container network namespace without privileges.
+    script = ''
+      leader="$(${pkgs.systemd}/bin/machinectl show orca-dev --property=Leader --value)"
+      exec ${pkgs.util-linux.bin}/bin/nsenter --target "$leader" --net -- \
+        ${pkgs.util-linux.bin}/bin/setpriv --reuid=nobody --regid=nogroup --clear-groups \
+        ${pkgs.systemd}/lib/systemd/systemd-socket-proxyd 127.0.0.1:6768
+    '';
+  };
+
   # Share of the N100 (4 cores, 15 GiB, no swap).
   systemd.services."container@orca-dev".serviceConfig = {
     CPUQuota = "200%";
-    MemoryMax = "4G";
+    MemoryHigh = "6G";
+    MemoryMax = "7G";
     MemorySwapMax = "0";
     TasksMax = 4096;
     OOMPolicy = "continue";

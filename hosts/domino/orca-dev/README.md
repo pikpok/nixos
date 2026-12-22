@@ -7,7 +7,7 @@ credentials. Container uids map to Domino's `1610612736`–`1610678271`, so `dev
 is host uid `1610613736`.
 
 - **Container:** `10.233.0.2`. Orca listens only on the container's
-  `127.0.0.1:6768`, and nothing is published on Domino.
+  `127.0.0.1:6768`, with Domino forwarding `192.168.100.7:6768` to it.
 - **Logins:** `dev` accepts the Hermes key and the owner's GitHub key
   (`inputs.ssh-keys`), with no passwords.
   - Hermes: `ssh -i <hermes-orca-domino key> dev@10.233.0.2`, from Domino.
@@ -24,7 +24,22 @@ is host uid `1610613736`.
   Unfree packages need `NIXPKGS_ALLOW_UNFREE=1 nix … --impure`. The profile
   lives in `/nix/var/nix/profiles/per-user/dev`, so Domino's GC keeps it.
 
-## Pair the Mac's Orca (over an SSH tunnel)
+## Direct access from LAN or routed WireGuard
+
+Use `192.168.100.7:6768` as the remote endpoint. Domino's
+`orca-proxy.socket` listens only on that IPv4 address. The activated proxy
+enters the container's network namespace to connect to Orca on loopback.
+Any client with a TCP path to this address can reach Orca under existing
+routing and firewall rules. Pairing is still required.
+
+For a new pairing, run this from the Mac and paste the resulting credential
+into **Settings → Remote Orca Servers → Add server**. Keep the link private.
+
+```sh
+ssh -t -J root@192.168.100.7 dev@10.233.0.2 orca pair --address 192.168.100.7
+```
+
+## SSH tunnel fallback on the Mac
 
 Port 6768 is already in use on the Mac. Forward local port 16768 to
 port 6768 in the container.
@@ -62,6 +77,10 @@ run `nixos-rebuild switch --flake .#domino` and then run
 the smoke test below.
 
 ## Smoke test after deploy
+
+Connect with a paired client at `192.168.100.7:6768` from the LAN and again
+over routed WireGuard. On Domino, check `ss -ltn sport = :6768` for the single
+listener at that address. Check the container from the Mac with the following command.
 
 ```sh
 ssh -J root@192.168.100.7 dev@10.233.0.2 'systemctl --user is-active orca-server &&
