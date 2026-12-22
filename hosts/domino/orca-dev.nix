@@ -5,7 +5,6 @@
   inputs,
   ...
 }: let
-  orca = pkgs.callPackage ../../pkgs/orca-server.nix {};
   hostPkgs = pkgs;
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   # Fixed private uid range (64Ki, above Domino's users and Podman's subuids).
@@ -52,14 +51,13 @@ in {
         };
       };
 
-      # The official Orca build must run unpatched (it verifies its own files).
       programs.nix-ld.enable = true;
       programs.git.enable = true;
 
       # Built in: Orca, git and the agents. Everything else ad hoc through the
       # host nix-daemon as an untrusted user: `nix shell nixpkgs#foo`,
       # `nix profile install nixpkgs#foo`, `nix profile upgrade --all`.
-      environment.systemPackages = [orca agents.claude-code agents.codex];
+      environment.systemPackages = [agents.orca agents.claude-code agents.codex];
       nix.channel.enable = false;
       nix.settings.experimental-features = ["nix-command" "flakes"];
       nix.registry.nixpkgs.to = {
@@ -86,7 +84,7 @@ in {
           ORCA_TELEMETRY_DISABLED = "1";
         };
         serviceConfig = {
-          ExecStart = "${orca}/bin/orca-ide serve --bind 127.0.0.1 --port 6768 --refuse-public --no-pairing";
+          ExecStart = "${agents.orca}/bin/orca serve --bind 127.0.0.1 --port 6768 --refuse-public --no-pairing";
           Restart = "always";
           RestartSec = 10;
           KillMode = "process";
