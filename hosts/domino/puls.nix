@@ -26,7 +26,8 @@
       add_header X-Robots-Tag "noindex, nofollow" always;
       add_header X-Content-Type-Options nosniff always;
       add_header Referrer-Policy no-referrer always;
-      add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" always;
+      add_header X-DNS-Prefetch-Control off always;
+      add_header Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; script-src-attr 'none'; connect-src 'none'; worker-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" always;
     '';
     locations."= /".extraConfig = "try_files /index.html =503;";
     locations."~ ^/(?<pulsSlug>[a-z][a-z0-9-]*)/?$".extraConfig = ''
