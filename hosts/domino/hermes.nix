@@ -34,8 +34,6 @@
       # vs 272K); Hermes strips the suffix before sending the model id.
       default = "gpt-6.3-astra-900k";
     };
-    # Fast = OpenAI Priority tier: ~2x speed, more subscription usage.
-    agent.service_tier = "fast";
     # browser_exec and Bot Screen's Browser icon run regular Google Chrome
     # (nixpkgs, mounted from /nix/store) in a visible window, on
     # /opt/data/bot-desktop/browser-profile.
