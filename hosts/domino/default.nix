@@ -1,4 +1,10 @@
-{
+{lib, ...}: {
+  nix.gc.options = lib.mkForce "--delete-older-than 14d";
+  services.journald.settings.Journal.SystemMaxUse = "1G";
+
+  # Only disposable deployment files belong here, never rollback backups.
+  systemd.tmpfiles.rules = ["d /var/cache/domino-updates 0700 root root 14d"];
+
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
