@@ -6,6 +6,7 @@
     ../../modules/base-linux.nix
     ../../modules/user.nix
     ./wg.nix
+    ./orca-dev.nix
   ];
 
   boot.loader.grub = {
