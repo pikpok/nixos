@@ -1,6 +1,8 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    # Keep Immich independent while n8n requires an insecure pnpm in newer nixpkgs.
+    immich-nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     llm-agents.url = "github:numtide/llm-agents.nix";
 
     home-manager = {

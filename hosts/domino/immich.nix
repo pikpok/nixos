@@ -1,18 +1,17 @@
 {
   lib,
   pkgs,
+  inputs,
   ...
 }: {
   services.immich = {
     enable = true;
+    package = inputs.immich-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.immich;
     mediaLocation = "/mnt/nas/immich";
     host = "127.0.0.1";
   };
 
-  # Immich 3.4.3 refuses pgvector 1.x (VECTOR_VERSION_RANGE '>=0.5 <1'), and the
-  # module's postgresql-setup runs `ALTER EXTENSION vector UPDATE`, a one-way
-  # catalog upgrade. Keep pgvector at 0.8.7 until an Immich release with
-  # immich-app/immich#34007 ("bump pgvector to v1") is in nixpkgs.
+  # Avoid the one-way pgvector catalog upgrade while retaining v3 rollback.
   nixpkgs.overlays = [
     (_final: prev: {
       postgresql_18 = prev.postgresql_18.overrideAttrs (old: {
@@ -36,10 +35,6 @@
       });
     })
   ];
-  warnings = lib.optional (pkgs.immich.version != "3.4.3") ''
-    Immich is now ${pkgs.immich.version}: if it accepts pgvector 1.x, drop the
-    pgvector 0.8.7 pin in hosts/domino/immich.nix.
-  '';
 
   systemd.services.immich-server.serviceConfig = {
     PrivateDevices = lib.mkForce false;
