@@ -1,5 +1,5 @@
 {config, ...}: let
-  home-assistant-version = "2026.12.3";
+  home-assistant-version = "2026.12.4";
 in {
   virtualisation.podman = {
     autoPrune.enable = true;
